@@ -19,14 +19,16 @@ import lombok.extern.slf4j.Slf4j;
  */
 @Slf4j
 // TODO #1 Runnable 인터페이스를 구현하도록 수정합니다.
-public class CounterHandler {
+public class CounterHandler implements Runnable {
     private final long countMaxSize;
 
     private long count;
 
     public CounterHandler(long countMaxSize) {
         // TODO #2 countMaxSize가 0 이하인 경우 IllegalArgumentException을 발생시킵니다.
-
+        if (countMaxSize < 0) {
+            throw new IllegalArgumentException();
+        }
 
         this.countMaxSize = countMaxSize;
         this.count = 0L;
@@ -34,7 +36,7 @@ public class CounterHandler {
 
     @Override
     public void run() {
-                 /* TODO #3 run 메서드 구현:
+         /* TODO #3 run 메서드 구현:
              1. 1초 간격으로 카운트를 증가시키고 로그를 출력합니다.
              2. 카운트는 1부터 countMaxSize(10)까지 증가합니다.
              3. 출력 형식: "thread:[스레드명], count:[카운트값]"
@@ -42,7 +44,12 @@ public class CounterHandler {
          */
 
         do {
-
+            try {
+                Thread.sleep(1000);
+                log.info("thread:{}, count:{}", Thread.currentThread().getName(), ++count);
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
         } while (count < countMaxSize);
     }
 }

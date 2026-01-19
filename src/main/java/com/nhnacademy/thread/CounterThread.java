@@ -21,16 +21,21 @@ import java.util.Objects;
  */
 @Slf4j
 // TODO #1 CounterThread 클래스가 Thread 클래스를 상속하도록 수정합니다.
-public class CounterThread {
+public class CounterThread extends Thread {
     private final long countMaxSize;
 
     private long count;
 
     public CounterThread(String name, long countMaxSize) {
         // TODO #2 name이 null이거나 공백 문자열인 경우 IllegalArgumentException을 발생시킵니다.
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException();
+        }
 
         // TODO #3 countMaxSize가 0 이하인 경우 IllegalArgumentException을 발생시킵니다.
-
+        if (countMaxSize < 0) {
+            throw new IllegalArgumentException();
+        }
 
         this.setName(name);
         this.countMaxSize = countMaxSize;
@@ -40,7 +45,7 @@ public class CounterThread {
     @Override
     public void run() {
 
-                 /* TODO #4 run 메서드 구현:
+         /* TODO #4 run 메서드 구현:
             1. 1초 간격으로 카운트를 증가시키고 로그를 출력합니다(Thread.sleep(1000) 사용).
             2. 출력 형식: "thread:[스레드명], count:[카운트값]"
                예시: "thread:my-thread, count:1"
@@ -49,7 +54,14 @@ public class CounterThread {
          */
 
         do {
-
+            try {
+                while (count < countMaxSize) {
+                    Thread.sleep(1000);
+                    log.info("thread:{}, count:{}", this.getName(), ++count);
+                }
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
         } while (count < countMaxSize);
     }
 }
